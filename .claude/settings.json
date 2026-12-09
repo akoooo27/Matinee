@@ -1,0 +1,21 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "enabledPlugins": {
+    "aspire@aspire-skills": true,
+    "dotnet-skills@dotnet-skills": true,
+    "superpowers@anthropic-plugin-directory": true,
+    "duende-skills@duende-skills": true
+  },
+  "extraKnownMarketplaces": {
+    "aspire-skills": {
+      "source": {
+        "source": "github",
+        "repo": "microsoft/aspire-skills"
+      }
+    }
+  }
+}
