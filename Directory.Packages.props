@@ -12,6 +12,10 @@
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
     
+    <!-- Domain -->
+    <PackageVersion Include="ErrorOr" Version="2.1.1" />
+    <PackageVersion Include="MediatR.Contracts" Version="2.0.1" />
+    
     <!-- Aspire ServiceDefaults -->
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.1.0" />
