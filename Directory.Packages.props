@@ -11,6 +11,7 @@
     <!-- Aspire hosting -->
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.SqlServer" Version="17.0.1" />
     
     <!-- Domain -->
     <PackageVersion Include="ErrorOr" Version="2.1.1" />
