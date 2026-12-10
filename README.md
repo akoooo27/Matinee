@@ -38,7 +38,7 @@ Directory.Packages.props    Central package versions
 Matinee.slnx                Solution
 aspire.config.json          Points the Aspire CLI at the AppHost
 dotnet-tools.json           Local tools (dotnet-ef)
-global.json                 Selects Microsoft.Testing.Platform as the test runner
+global.json                 Pins the .NET SDK and selects Microsoft.Testing.Platform as the test runner
 ```
 
 ## Local orchestration
@@ -77,7 +77,7 @@ Where it differs from upstream:
 
 Prerequisites:
 
-- .NET 11 SDK
+- .NET SDK 11.0.101, the exact version `global.json` pins (`rollForward` is `disable`)
 - A container runtime such as Docker Desktop or Podman, for the SQL Server container
 - [Aspire CLI](https://aspire.dev) (optional, for `aspire run`)
 
