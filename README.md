@@ -25,6 +25,8 @@ Early groundwork:
 ## Repository layout
 
 ```text
+.config/
+  dotnet-tools.json         Local tools (dotnet-ef)
 aspire/
   AppHost/                  Aspire AppHost: SQL Server and the identity API
   ServiceDefaults/          Shared service wiring: OpenTelemetry, health checks, service discovery, resilience
@@ -37,7 +39,6 @@ Directory.Build.props       Target framework and analyzer settings for every pro
 Directory.Packages.props    Central package versions
 Matinee.slnx                Solution
 aspire.config.json          Points the Aspire CLI at the AppHost
-dotnet-tools.json           Local tools (dotnet-ef)
 global.json                 Pins the .NET SDK and selects Microsoft.Testing.Platform as the test runner
 ```
 
