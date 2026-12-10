@@ -4,6 +4,9 @@
     <Project Path="aspire/ServiceDefaults/ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/src/" />
+  <Folder Name="/src/identity/">
+    <Project Path="src/identity/Identity.Api/Identity.Api.csproj" />
+  </Folder>
   <Folder Name="/src/shared/">
     <Project Path="src/shared/SharedKernel/SharedKernel.csproj" />
   </Folder>
