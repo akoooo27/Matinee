@@ -12,8 +12,6 @@ Early groundwork:
   not wired up yet.
 - There is no CI pipeline yet.
 
-See [Known issues](#known-issues): the solution currently fails to restore.
-
 ## Tech stack
 
 - .NET 11 (`net11.0`)
@@ -94,23 +92,12 @@ aspire run                       # finds the AppHost through aspire.config.json
 `aspire run` starts the SQL Server container, creates both databases, and then starts `identity-api`. Open
 the dashboard link it prints to follow the resources.
 
-## Known issues
-
-- **Restore fails with NU1903.** `Microsoft.Data.SqlClient` 7.1.1 is pulled in by
-  `Aspire.Hosting.SqlServer` (AppHost) and `Aspire.Microsoft.EntityFrameworkCore.SqlServer` (Identity.Api).
-  It brings in a `Microsoft.Bcl.Cryptography` version with a high-severity advisory
-  ([GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg)). Warnings are errors, so
-  `dotnet build`, `dotnet test --solution` and `aspire run` fail until that dependency is updated. The
-  SharedKernel tests still run on their own:
-
-  ```bash
-  dotnet test --project tests/shared/SharedKernel.Tests/SharedKernel.Tests.csproj
-  ```
-
 ## Conventions
 
 - **Packages** are versioned centrally in `Directory.Packages.props`; project files reference them without a
-  version.
+  version. Transitive pinning is on, so a `PackageVersion` entry also pins a package that only arrives
+  transitively; that is how `Microsoft.Bcl.Cryptography` is held at a patched version until Aspire requires
+  one.
 - **Analysis** is strict: `AnalysisMode` is `All`, warnings are errors, and SonarAnalyzer.CSharp runs on every
   project.
 - **Tests** are named as sentences about behavior, with underscores between words. `tests/.editorconfig`
