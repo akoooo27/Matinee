@@ -10,9 +10,7 @@ Early groundwork:
 - **Identity.Api** is the skeleton of the identity service. The Aspire AppHost runs it against SQL Server. It
   maps only the default endpoints so far. ASP.NET Core Identity and Duende IdentityServer are referenced but
   not wired up yet.
-- There is no CI pipeline yet.
-
-See [Known issues](#known-issues): the solution currently fails to restore.
+- GitHub Actions builds and tests every pull request; see [Continuous integration](#continuous-integration).
 
 ## Tech stack
 
@@ -27,6 +25,11 @@ See [Known issues](#known-issues): the solution currently fails to restore.
 ## Repository layout
 
 ```text
+.config/
+  dotnet-tools.json         Local tools (dotnet-ef)
+.github/
+  workflows/                CI, commit message check and workflow lint
+  dependabot.yml            Weekly dependency updates
 aspire/
   AppHost/                  Aspire AppHost: SQL Server and the identity API
   ServiceDefaults/          Shared service wiring: OpenTelemetry, health checks, service discovery, resilience
@@ -39,8 +42,7 @@ Directory.Build.props       Target framework and analyzer settings for every pro
 Directory.Packages.props    Central package versions
 Matinee.slnx                Solution
 aspire.config.json          Points the Aspire CLI at the AppHost
-dotnet-tools.json           Local tools (dotnet-ef)
-global.json                 Selects Microsoft.Testing.Platform as the test runner
+global.json                 Pins the .NET SDK and selects Microsoft.Testing.Platform as the test runner
 ```
 
 ## Local orchestration
@@ -79,7 +81,7 @@ Where it differs from upstream:
 
 Prerequisites:
 
-- .NET 11 SDK
+- .NET SDK 11.0.101, the exact version `global.json` pins (`rollForward` is `disable`)
 - A container runtime such as Docker Desktop or Podman, for the SQL Server container
 - [Aspire CLI](https://aspire.dev) (optional, for `aspire run`)
 
@@ -94,29 +96,49 @@ aspire run                       # finds the AppHost through aspire.config.json
 `aspire run` starts the SQL Server container, creates both databases, and then starts `identity-api`. Open
 the dashboard link it prints to follow the resources.
 
-## Known issues
+## Continuous integration
 
-- **Restore fails with NU1903.** `Microsoft.Data.SqlClient` 7.1.1 is pulled in by
-  `Aspire.Hosting.SqlServer` (AppHost) and `Aspire.Microsoft.EntityFrameworkCore.SqlServer` (Identity.Api).
-  It brings in a `Microsoft.Bcl.Cryptography` version with a high-severity advisory
-  ([GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg)). Warnings are errors, so
-  `dotnet build`, `dotnet test --solution` and `aspire run` fail until that dependency is updated. The
-  SharedKernel tests still run on their own:
+Three workflows run on every pull request to `main`; CI and the workflow lint also run on every push to
+`main`. Their jobs are the required checks:
 
-  ```bash
-  dotnet test --project tests/shared/SharedKernel.Tests/SharedKernel.Tests.csproj
-  ```
+| Check | Workflow | What it does |
+|---|---|---|
+| `Build and test` | `ci.yml` | Restores in locked mode, checks whitespace formatting, builds and runs the tests with coverage. Results, coverage and failing tests appear in the job summary and as annotations |
+| `Conventional commits` | `commits.yml` | Checks every commit in the pull request against the rules in `CLAUDE.md` |
+| `zizmor` | `zizmor.yml` | Audits the workflows and `dependabot.yml` for security problems |
+
+`main` is protected by a ruleset: changes arrive through pull requests merged with a merge commit (squash and
+rebase are disabled), the three checks must pass, and force pushes and deletion are blocked. No approval is
+required, because GitHub doesn't let authors approve their own pull requests.
+
+Dependabot checks NuGet packages, the SDK in `global.json` and the GitHub Actions weekly, in grouped pull
+requests, and opens security updates as advisories appear. Actions are pinned to full commit SHAs.
+
+Before pushing, the CI steps can be reproduced locally:
+
+```bash
+dotnet restore Matinee.slnx --locked-mode
+dotnet format whitespace Matinee.slnx --verify-no-changes --no-restore
+dotnet build Matinee.slnx --no-restore
+dotnet test --solution Matinee.slnx --no-build
+```
 
 ## Conventions
 
 - **Packages** are versioned centrally in `Directory.Packages.props`; project files reference them without a
-  version.
+  version. Transitive pinning is on, so a `PackageVersion` entry also pins a package that only arrives
+  transitively; that is how `Microsoft.Bcl.Cryptography` is held at a patched version until Aspire requires
+  one.
+- **Lock files**: every project has a committed `packages.lock.json`. After changing a package version, run
+  `dotnet restore Matinee.slnx` and commit the updated lock files; CI restores with `--locked-mode` and
+  fails if they are out of date.
 - **Analysis** is strict: `AnalysisMode` is `All`, warnings are errors, and SonarAnalyzer.CSharp runs on every
   project.
 - **Tests** are named as sentences about behavior, with underscores between words. `tests/.editorconfig`
   relaxes CA1707 and CA1515 for test projects only.
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org); see `CLAUDE.md` for the
-  types and scopes used here.
+  types and scopes used here. The `Conventional commits` check enforces them, and pull requests are merged
+  with merge commits so each commit reaches `main` as written.
 
 ## Next
 
