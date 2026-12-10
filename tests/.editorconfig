@@ -1,0 +1,6 @@
+# tests/.editorconfig — applies to test projects only
+[*.cs]
+# Test names are sentences about behavior; underscores separate the words.
+dotnet_diagnostic.CA1707.severity = none
+# Test executables need public test classes, fixtures and spies.
+dotnet_diagnostic.CA1515.severity = none
