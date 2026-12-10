@@ -99,6 +99,9 @@ the dashboard link it prints to follow the resources.
   version. Transitive pinning is on, so a `PackageVersion` entry also pins a package that only arrives
   transitively; that is how `Microsoft.Bcl.Cryptography` is held at a patched version until Aspire requires
   one.
+- **Lock files**: every project has a committed `packages.lock.json`. After changing a package version, run
+  `dotnet restore Matinee.slnx` and commit the updated lock files; CI restores with `--locked-mode` and
+  fails if they are out of date.
 - **Analysis** is strict: `AnalysisMode` is `All`, warnings are errors, and SonarAnalyzer.CSharp runs on every
   project.
 - **Tests** are named as sentences about behavior, with underscores between words. `tests/.editorconfig`
