@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  # Pull requests share a group per branch, so a new push cancels the older run.
+  # Pushes to main fall back to the unique run id and are never cancelled.
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read # check out the repository
+    env:
+      DOTNET_NOLOGO: "true"
+      NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the .NET SDK from global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
+
+      - name: Restore from the lock files
+        run: dotnet restore Matinee.slnx --locked-mode
+
+      - name: Check whitespace formatting
+        run: dotnet format whitespace Matinee.slnx --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build Matinee.slnx --no-restore --configuration Release
+
+      - name: Test
+        run: >-
+          dotnet test --solution Matinee.slnx --no-build --configuration Release
+          --results-directory "$RUNNER_TEMP/test-results"
+          --report-gh
+          --coverage --coverage-output-format cobertura
