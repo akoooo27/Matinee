@@ -2,6 +2,7 @@
   
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   
   <ItemGroup>
@@ -38,6 +39,10 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
+    
+    <!-- Transitive pins: patched versions the direct dependencies don't require yet -->
+    <!-- GHSA-jhxf-6qff-p2jg: Aspire 17.0.1 requires a vulnerable version; remove once it requires 11.0.1 or later -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     
     <!-- Tests -->
     <PackageVersion Include="Shouldly" Version="4.3.0" />
