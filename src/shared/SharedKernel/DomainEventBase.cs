@@ -2,5 +2,10 @@ namespace SharedKernel;
 
 public abstract class DomainEventBase : IDomainEvent
 {
-    public DateTimeOffset OccurredAt { get; protected set; } = DateTimeOffset.UtcNow;
+    protected DomainEventBase(DateTimeOffset occurredAt)
+    {
+        OccurredAt = occurredAt;
+    }
+
+    public DateTimeOffset OccurredAt { get; }
 }

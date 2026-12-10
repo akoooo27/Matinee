@@ -45,5 +45,6 @@ public sealed class HasDomainEventsBaseTests
         public void Raise(DomainEventBase domainEvent) => RegisterDomainEvent(domainEvent);
     }
 
-    private sealed class SomethingHappened : DomainEventBase;
+    // When the event occurred is irrelevant to these facts.
+    private sealed class SomethingHappened() : DomainEventBase(DateTimeOffset.UnixEpoch);
 }
