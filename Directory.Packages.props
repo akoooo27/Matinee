@@ -13,6 +13,8 @@
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.SqlServer" Version="17.0.1" />
+    <!-- Ships only as previews; this is the build that matches Aspire 17.0.1 -->
+    <PackageVersion Include="Aspire.Hosting.EntityFrameworkCore" Version="17.0.1-preview.1.26602.2" />
     
     <!-- Domain -->
     <PackageVersion Include="ErrorOr" Version="2.1.1" />

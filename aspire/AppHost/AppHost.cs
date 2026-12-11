@@ -1,3 +1,6 @@
+using Aspire.Hosting.Dotnet;
+using Aspire.Hosting.EntityFrameworkCore;
+
 IDistributedApplicationBuilder builder = DistributedApplication.CreateBuilder(args);
 
 IResourceBuilder<SqlServerServerResource> sqlServer = builder.AddSqlServer("sql-server");
@@ -7,10 +10,20 @@ IResourceBuilder<SqlServerDatabaseResource> usersDb = sqlServer.AddDatabase("use
 IResourceBuilder<SqlServerDatabaseResource> identityServerDb =
     sqlServer.AddDatabase("identity-server-db", "IdentityServerDb");
 
-builder.AddDotnetProject("identity-api", "../../src/identity/Identity.Api/Identity.Api.csproj")
+IResourceBuilder<DotnetProjectResource> identityApi = builder
+    .AddDotnetProject("identity-api", "../../src/identity/Identity.Api/Identity.Api.csproj")
     .WithReference(usersDb)
     .WithReference(identityServerDb)
     .WaitFor(usersDb)
     .WaitFor(identityServerDb);
+
+IResourceBuilder<EFMigrationResource> usersDbMigrations = identityApi
+    .AddEFMigrations("users-db-migrations", "Identity.Api.Database.ApplicationDbContext")
+    .WithMigrationOutputDirectory("Database/Migrations")
+    .WithMigrationNamespace("Identity.Api.Database.Migrations")
+    .RunDatabaseUpdateOnStart()
+    .WaitFor(usersDb);
+
+identityApi.WaitForCompletion(usersDbMigrations);
 
 await builder.Build().RunAsync();
