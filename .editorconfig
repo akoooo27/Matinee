@@ -401,3 +401,5 @@ dotnet_diagnostic.CA2007.severity = none
 # EF Core migrations are generated: skip analyzers and code style checks
 [**/Database/Migrations/**.cs]
 generated_code = true
+# SonarAnalyzer ignores generated_code, and EF Core names migration classes _<timestamp>_<Name>
+dotnet_diagnostic.S101.severity = none
