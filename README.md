@@ -8,9 +8,10 @@ Early groundwork:
 
 - **SharedKernel** has domain building blocks, with unit tests.
 - **Identity.Api** is the identity service. It stores users with ASP.NET Core Identity through EF Core in
-  `UserDb` and runs the authentication and authorization middleware, but maps only the default endpoints so
-  far. The Aspire AppHost applies its migrations before starting it. Duende IdentityServer is referenced but
-  not wired up yet.
+  `UserDb` and runs Duende IdentityServer on top of it. Identity resources and clients are defined in code;
+  IdentityServer's operational data (signing keys, persisted grants, server-side sessions) is stored through
+  EF Core in `IdentityServerDb`. There are no clients and no login UI yet. The Aspire AppHost applies the
+  migrations of both databases before starting it.
 - GitHub Actions builds and tests every pull request; see [Continuous integration](#continuous-integration).
 
 ## Tech stack
@@ -21,7 +22,8 @@ Early groundwork:
   (`Aspire.Hosting.EntityFrameworkCore`, which ships only as previews)
 - SQL Server, run as a container by the AppHost
 - EF Core 11 and ASP.NET Core Identity (schema version 3, which includes passkeys)
-- Duende IdentityServer 8 (referenced by Identity.Api, not yet used)
+- Duende IdentityServer 8.1 with the ASP.NET Core Identity integration, in-memory configuration, the EF Core
+  operational store and server-side sessions
 - MediatR.Contracts for the domain event contract
 - xUnit v3 on Microsoft.Testing.Platform, with Shouldly for assertions
 
@@ -56,9 +58,14 @@ The AppHost declares these resources:
 |---|---|
 | `sql-server` | SQL Server container |
 | `users-db` | Database `UserDb` on `sql-server`, for ASP.NET Core Identity |
-| `identity-server-db` | Database `IdentityServerDb` on `sql-server`, for the IdentityServer configuration and operational stores |
+| `identity-server-db` | Database `IdentityServerDb` on `sql-server`, for IdentityServer's operational store only; its configuration is defined in code |
 | `users-db-migrations` | EF Core migrations for Identity.Api's `ApplicationDbContext`. It waits for `users-db` and applies pending migrations when the AppHost starts |
-| `identity-api` | `src/identity/Identity.Api`. It references both databases, waits for both, and starts only after `users-db-migrations` has finished |
+| `identity-server-db-migrations` | EF Core migrations for Duende's `PersistedGrantDbContext`. It waits for `identity-server-db` and applies pending migrations when the AppHost starts |
+| `identity-api` | `src/identity/Identity.Api`. It references both databases, waits for both, and starts only after both migration resources have finished |
+
+Start order: `sql-server` and its two databases first, then `users-db-migrations` and
+`identity-server-db-migrations` side by side, and `identity-api` last, once both migration resources have
+finished.
 
 `identity-api` receives the connection strings as `ConnectionStrings__users-db` and
 `ConnectionStrings__identity-server-db`. Code in Identity.Api must request them by these resource names, not
@@ -70,17 +77,44 @@ ASP.NET Core Identity keeps its tables in `UserDb`, in the `Users` schema, witho
 `Users`, `Roles`, `UserRoles`, `UserClaims`, `UserLogins`, `UserTokens`, `RoleClaims` and `UserPasskeys`. The
 EF Core migrations history table, `__EFMigrationsHistory`, is in the same schema.
 
-Only the `users-db-migrations` resource applies migrations; Identity.Api never migrates the database itself.
-Migrations live in `src/identity/Identity.Api/Database/Migrations`. To add one, either run the
-**Add Migration...** command on `users-db-migrations` in the Aspire dashboard, or run:
+## IdentityServer database
+
+`IdentityServerDb` holds IdentityServer's operational data only: Identity.Api registers Duende's Entity
+Framework operational store (`PersistedGrantDbContext`) and no configuration store. Identity resources and
+clients are defined in code, in `src/identity/Identity.Api/IdentityServer/IdentityServerConfiguration.cs`; so
+far that is the `openid` and `profile` identity resources and no clients.
+
+The tables are in the `IdentityServer` schema and keep Duende's names: `PersistedGrants`, `DeviceCodes`,
+`Keys`, `ServerSideSessions`, `PushedAuthorizationRequests`, `SamlSigninStates`, `SamlLogoutSessions` and
+`SamlLogoutSessionRequestIndices`. The EF Core migrations history table, `__EFMigrationsHistory`, is in the
+same schema. Signing keys and server-side sessions are stored here. The token cleanup removes expired grants,
+device codes, pushed authorization requests and SAML state every hour; IdentityServer removes expired
+server-side sessions itself.
+
+## Migrations
+
+Only the migration resources apply migrations; Identity.Api never migrates a database itself. Each context
+keeps its migrations in its own folder under `src/identity/Identity.Api/Database/Migrations`:
+
+| Context | Database | Folder | Migration resource |
+|---|---|---|---|
+| `ApplicationDbContext` | `UserDb` | `Database/Migrations/Users` | `users-db-migrations` |
+| `PersistedGrantDbContext` | `IdentityServerDb` | `Database/Migrations/IdentityServer` | `identity-server-db-migrations` |
+
+To add a migration, either run the **Add Migration...** command on the context's migration resource in the
+Aspire dashboard, or run:
 
 ```bash
-dotnet ef migrations add <Name> --project src/identity/Identity.Api --output-dir Database/Migrations
+dotnet ef migrations add <Name> --project src/identity/Identity.Api --context ApplicationDbContext --output-dir Database/Migrations/Users
+dotnet ef migrations add <Name> --project src/identity/Identity.Api --context PersistedGrantDbContext --output-dir Database/Migrations/IdentityServer
 ```
 
-The EF Core tools need no connection string to add, remove, list or script migrations. To update a database
-without Aspire, pass one with `dotnet ef database update --connection "<connection string>"`. Files in
-`Database/Migrations` are treated as generated code, so the analyzers skip them.
+Identity.Api has two contexts, so every `dotnet ef` command needs `--context`. The EF Core tools need no
+connection string to add, remove, list or script migrations. To update a database without Aspire, pass one
+with `dotnet ef database update --context <Context> --connection "<connection string>"`. Files under
+`Database/Migrations`, subfolders included, are treated as generated code, so the analyzers skip them. When
+Duende IdentityServer is upgraded, check its upgrade guide for schema changes and add a
+`PersistedGrantDbContext` migration for them.
 
 ## SharedKernel
 
@@ -115,7 +149,7 @@ aspire run                       # finds the AppHost through aspire.config.json
 ```
 
 `global.json` opts `dotnet test` into Microsoft.Testing.Platform so it runs the xUnit v3 projects.
-`aspire run` starts the SQL Server container, creates both databases, applies the Identity migrations, and
+`aspire run` starts the SQL Server container, creates both databases, applies the migrations of both, and
 then starts `identity-api`. Open the dashboard link it prints to follow the resources.
 
 ## Continuous integration
@@ -165,4 +199,5 @@ dotnet test --solution Matinee.slnx --no-build
 ## Next
 
 - Add register and login endpoints to Identity.Api, with integration tests against SQL Server.
-- Keep Duende IdentityServer's configuration and operational stores in `IdentityServerDb` through EF Core.
+- Define the first client in `IdentityServerConfiguration`, with its API scopes and API resources, and add the
+  login, logout and consent UI.
