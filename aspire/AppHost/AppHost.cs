@@ -19,8 +19,8 @@ IResourceBuilder<DotnetProjectResource> identityApi = builder
 
 IResourceBuilder<EFMigrationResource> usersDbMigrations = identityApi
     .AddEFMigrations("users-db-migrations", "Identity.Api.Database.ApplicationDbContext")
-    .WithMigrationOutputDirectory("Database/Migrations")
-    .WithMigrationNamespace("Identity.Api.Database.Migrations")
+    .WithMigrationOutputDirectory("Database/Migrations/Users")
+    .WithMigrationNamespace("Identity.Api.Database.Migrations.Users")
     .RunDatabaseUpdateOnStart()
     .WaitFor(usersDb);
 

@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Identity.Api.Database.Migrations;
+namespace Identity.Api.Database.Migrations.Users;
 
 [DbContext(typeof(ApplicationDbContext))]
 [Migration("20261211230411_InitialIdentitySchema")]

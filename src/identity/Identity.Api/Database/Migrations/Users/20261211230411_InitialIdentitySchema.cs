@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Identity.Api.Database.Migrations;
+namespace Identity.Api.Database.Migrations.Users;
 
 /// <inheritdoc />
 public partial class _20261211230411_InitialIdentitySchema : Migration
