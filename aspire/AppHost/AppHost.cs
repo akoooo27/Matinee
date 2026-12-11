@@ -24,6 +24,19 @@ IResourceBuilder<EFMigrationResource> usersDbMigrations = identityApi
     .RunDatabaseUpdateOnStart()
     .WaitFor(usersDb);
 
-identityApi.WaitForCompletion(usersDbMigrations);
+IResourceBuilder<EFMigrationResource> identityServerDbMigrations = identityApi
+    .AddEFMigrations
+    (
+        "identity-server-db-migrations",
+        "Duende.IdentityServer.EntityFramework.DbContexts.PersistedGrantDbContext"
+    )
+    .WithMigrationOutputDirectory("Database/Migrations/IdentityServer")
+    .WithMigrationNamespace("Identity.Api.Database.Migrations.IdentityServer")
+    .RunDatabaseUpdateOnStart()
+    .WaitFor(identityServerDb);
+
+identityApi
+    .WaitForCompletion(usersDbMigrations)
+    .WaitForCompletion(identityServerDbMigrations);
 
 await builder.Build().RunAsync();
