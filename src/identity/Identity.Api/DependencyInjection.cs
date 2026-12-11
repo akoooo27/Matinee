@@ -18,6 +18,13 @@ internal static class DependencyInjection
         return builder;
     }
 
+    public static IHostApplicationBuilder AddPresentation(this IHostApplicationBuilder builder)
+    {
+        builder.Services.AddProblemDetails();
+
+        return builder;
+    }
+
     private static void AddDatabase(this IHostApplicationBuilder builder)
     {
         builder.AddSqlServerDbContext<ApplicationDbContext>
@@ -35,6 +42,8 @@ internal static class DependencyInjection
 
     private static void AddIdentityProvider(this IServiceCollection services)
     {
+        services.AddAuthorization();
+
         services
             .AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
             {

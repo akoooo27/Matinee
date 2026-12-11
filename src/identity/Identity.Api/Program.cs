@@ -8,7 +8,19 @@ builder.AddServiceDefaults();
 
 builder.AddInfrastructure();
 
+builder.AddPresentation();
+
 WebApplication app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler();
+}
+
+app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapDefaultEndpoints();
 
