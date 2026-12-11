@@ -1,4 +1,7 @@
+using Duende.IdentityServer.EntityFramework.DbContexts;
+
 using Identity.Api.Database;
+using Identity.Api.IdentityServer;
 using Identity.Api.Users;
 
 using Microsoft.AspNetCore.Identity;
@@ -9,6 +12,8 @@ namespace Identity.Api;
 
 internal static class DependencyInjection
 {
+    private const string IdentityServerDbConnectionName = "identity-server-db";
+
     public static IHostApplicationBuilder AddInfrastructure(this IHostApplicationBuilder builder)
     {
         builder.AddDatabase();
@@ -38,6 +43,20 @@ internal static class DependencyInjection
                 });
             }
         );
+
+        builder.AddSqlServerDbContext<PersistedGrantDbContext>
+        (
+            IdentityServerDbConnectionName,
+            configureDbContextOptions: options =>
+            {
+                options.UseSqlServer(sqlServer =>
+                {
+                    sqlServer.MigrationsAssembly(typeof(DependencyInjection).Assembly);
+                    sqlServer.MigrationsHistoryTable(HistoryRepository.DefaultTableName,
+                        DatabaseSchemas.IdentityServer);
+                });
+            }
+        );
     }
 
     private static void AddIdentityProvider(this IServiceCollection services)
@@ -51,5 +70,18 @@ internal static class DependencyInjection
             })
             .AddDefaultTokenProviders()
             .AddEntityFrameworkStores<ApplicationDbContext>();
+
+        services
+            .AddIdentityServer()
+            .AddAspNetIdentity<ApplicationUser>()
+            .AddInMemoryIdentityResources(IdentityServerConfiguration.IdentityResources)
+            .AddInMemoryClients(IdentityServerConfiguration.Clients)
+            .AddEntityFrameworkOperationalStore(options =>
+            {
+                options.DefaultSchema = DatabaseSchemas.IdentityServer;
+                options.EnablePooling = true;
+                options.EnableTokenCleanup = true;
+            })
+            .AddServerSideSessions();
     }
 }

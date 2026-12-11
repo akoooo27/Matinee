@@ -19,7 +19,9 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthentication();
+app.UseRouting();
+
+app.UseIdentityServer();
 app.UseAuthorization();
 
 app.MapDefaultEndpoints();
