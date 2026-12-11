@@ -7,8 +7,9 @@ My take on the [Movie Reservation System](https://roadmap.sh/projects/movie-rese
 Early groundwork:
 
 - **SharedKernel** has domain building blocks, with unit tests.
-- **Identity.Api** is the skeleton of the identity service. The Aspire AppHost runs it against SQL Server. It
-  maps only the default endpoints so far. ASP.NET Core Identity and Duende IdentityServer are referenced but
+- **Identity.Api** is the identity service. It stores users with ASP.NET Core Identity through EF Core in
+  `UserDb` and runs the authentication and authorization middleware, but maps only the default endpoints so
+  far. The Aspire AppHost applies its migrations before starting it. Duende IdentityServer is referenced but
   not wired up yet.
 - GitHub Actions builds and tests every pull request; see [Continuous integration](#continuous-integration).
 
@@ -16,9 +17,11 @@ Early groundwork:
 
 - .NET 11 (`net11.0`)
 - [Aspire](https://aspire.dev) 17 for local orchestration, with a shared ServiceDefaults project
-  (OpenTelemetry, health checks, service discovery, HTTP resilience)
+  (OpenTelemetry, health checks, service discovery, HTTP resilience) and the EF Core migrations integration
+  (`Aspire.Hosting.EntityFrameworkCore`, which ships only as previews)
 - SQL Server, run as a container by the AppHost
-- EF Core 11, ASP.NET Core Identity and Duende IdentityServer 8 (referenced by Identity.Api, not yet used)
+- EF Core 11 and ASP.NET Core Identity (schema version 3, which includes passkeys)
+- Duende IdentityServer 8 (referenced by Identity.Api, not yet used)
 - MediatR.Contracts for the domain event contract
 - xUnit v3 on Microsoft.Testing.Platform, with Shouldly for assertions
 
@@ -31,7 +34,7 @@ Early groundwork:
   workflows/                CI, commit message check and workflow lint
   dependabot.yml            Weekly dependency updates
 aspire/
-  AppHost/                  Aspire AppHost: SQL Server and the identity API
+  AppHost/                  Aspire AppHost: SQL Server, the identity API and its database migrations
   ServiceDefaults/          Shared service wiring: OpenTelemetry, health checks, service discovery, resilience
 src/
   identity/Identity.Api/    Identity service (ASP.NET Core Identity + Duende IdentityServer, in progress)
@@ -54,11 +57,30 @@ The AppHost declares these resources:
 | `sql-server` | SQL Server container |
 | `users-db` | Database `UserDb` on `sql-server`, for ASP.NET Core Identity |
 | `identity-server-db` | Database `IdentityServerDb` on `sql-server`, for the IdentityServer configuration and operational stores |
-| `identity-api` | `src/identity/Identity.Api`. It references both databases and waits for both before starting |
+| `users-db-migrations` | EF Core migrations for Identity.Api's `ApplicationDbContext`. It waits for `users-db` and applies pending migrations when the AppHost starts |
+| `identity-api` | `src/identity/Identity.Api`. It references both databases, waits for both, and starts only after `users-db-migrations` has finished |
 
 `identity-api` receives the connection strings as `ConnectionStrings__users-db` and
 `ConnectionStrings__identity-server-db`. Code in Identity.Api must request them by these resource names, not
 by the database names.
+
+## Identity database
+
+ASP.NET Core Identity keeps its tables in `UserDb`, in the `Users` schema, without the `AspNet` prefix:
+`Users`, `Roles`, `UserRoles`, `UserClaims`, `UserLogins`, `UserTokens`, `RoleClaims` and `UserPasskeys`. The
+EF Core migrations history table, `__EFMigrationsHistory`, is in the same schema.
+
+Only the `users-db-migrations` resource applies migrations; Identity.Api never migrates the database itself.
+Migrations live in `src/identity/Identity.Api/Database/Migrations`. To add one, either run the
+**Add Migration...** command on `users-db-migrations` in the Aspire dashboard, or run:
+
+```bash
+dotnet ef migrations add <Name> --project src/identity/Identity.Api --output-dir Database/Migrations
+```
+
+The EF Core tools need no connection string to add, remove, list or script migrations. To update a database
+without Aspire, pass one with `dotnet ef database update --connection "<connection string>"`. Files in
+`Database/Migrations` are treated as generated code, so the analyzers skip them.
 
 ## SharedKernel
 
@@ -93,8 +115,8 @@ aspire run                       # finds the AppHost through aspire.config.json
 ```
 
 `global.json` opts `dotnet test` into Microsoft.Testing.Platform so it runs the xUnit v3 projects.
-`aspire run` starts the SQL Server container, creates both databases, and then starts `identity-api`. Open
-the dashboard link it prints to follow the resources.
+`aspire run` starts the SQL Server container, creates both databases, applies the Identity migrations, and
+then starts `identity-api`. Open the dashboard link it prints to follow the resources.
 
 ## Continuous integration
 
@@ -142,5 +164,5 @@ dotnet test --solution Matinee.slnx --no-build
 
 ## Next
 
-- Store users in `UserDb` with ASP.NET Core Identity through EF Core.
+- Add register and login endpoints to Identity.Api, with integration tests against SQL Server.
 - Keep Duende IdentityServer's configuration and operational stores in `IdentityServerDb` through EF Core.
