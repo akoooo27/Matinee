@@ -33,6 +33,8 @@ internal static class DependencyInjection
     {
         builder.Services.AddProblemDetails();
 
+        builder.Services.AddRazorPages();
+
         return builder;
     }
 
