@@ -10,8 +10,9 @@ Early groundwork:
 - **Identity.Api** is the identity service. It stores users with ASP.NET Core Identity through EF Core in
   `UserDb` and runs Duende IdentityServer on top of it. Identity resources and clients are defined in code;
   IdentityServer's operational data (signing keys, persisted grants, server-side sessions) is stored through
-  EF Core in `IdentityServerDb`. There are no clients and no login UI yet. The Aspire AppHost applies the
-  migrations of both databases before starting it.
+  EF Core in `IdentityServerDb`. It serves a Razor Pages shell with a shared layout, a Home page and an Error
+  page; nothing routes to the Error page yet. There are no clients and no login UI yet. The Aspire AppHost
+  applies the migrations of both databases before starting it.
 - **Email**: Identity.Api sends ASP.NET Core Identity's confirmation and password reset emails through
   Resend. Nothing sends them yet, because there are no register or password reset endpoints. In development
   the Resend API token comes from an Azure Key Vault that the AppHost provisions; see [Email](#email).
@@ -30,6 +31,10 @@ Early groundwork:
 - EF Core 11 and ASP.NET Core Identity (schema version 3, which includes passkeys)
 - Duende IdentityServer 8.1 with the ASP.NET Core Identity integration, in-memory configuration, the EF Core
   operational store and server-side sessions
+- Razor Pages for Identity.Api's UI, with Bootstrap 5.3.9 and
+  [aspnet-client-validation](https://github.com/haacked/aspnet-client-validation) 0.11.1 for client-side
+  validation without jQuery, both restored by LibMan (`Microsoft.Web.LibraryManager.Build`) on build from
+  jsDelivr
 - MediatR.Contracts for the domain event contract
 - xUnit v3 on Microsoft.Testing.Platform, with Shouldly for assertions
 
@@ -191,6 +196,13 @@ dotnet build Matinee.slnx
 dotnet test --solution Matinee.slnx
 ```
 
+`dotnet build` also restores Identity.Api's client-side libraries. LibMan reads
+`src/identity/Identity.Api/libman.json` and downloads the Bootstrap and aspnet-client-validation files from
+jsDelivr into `src/identity/Identity.Api/wwwroot/lib`, so the first build needs network access. LibMan keeps a
+copy in its per-user cache for later builds. `wwwroot/lib` is gitignored, so a fresh clone has no client-side
+files until it is built. Identity.Api's project file adds the restored files to its static web assets in the
+same build, so even the first build serves them.
+
 Before the first `aspire run`, sign in to Azure and give the AppHost its settings:
 
 ```bash
@@ -239,6 +251,10 @@ required, because GitHub doesn't let authors approve their own pull requests.
 
 Dependabot checks NuGet packages, the SDK in `global.json` and the GitHub Actions weekly, in grouped pull
 requests, and opens security updates as advisories appear. Actions are pinned to full commit SHAs.
+
+`src/identity/Identity.Api/wwwroot/lib` is gitignored, so the build step downloads Identity.Api's client-side
+libraries from jsDelivr through LibMan on every run and fails if jsDelivr can't be reached. Dependabot doesn't
+update `libman.json`; Bootstrap and aspnet-client-validation are upgraded by hand.
 
 Before pushing, the CI steps can be reproduced locally:
 

@@ -24,6 +24,9 @@ app.UseRouting();
 app.UseIdentityServer();
 app.UseAuthorization();
 
+app.MapStaticAssets();
+app.MapRazorPages().WithStaticAssets();
+
 app.MapDefaultEndpoints();
 
 await app.RunAsync();

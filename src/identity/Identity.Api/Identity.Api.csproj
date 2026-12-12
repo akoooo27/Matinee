@@ -16,10 +16,21 @@
     <PackageReference Include="Duende.IdentityServer.AspNetIdentity" />
     
     <PackageReference Include="Resend" />
+
+    <PackageReference Include="Microsoft.Web.LibraryManager.Build">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\aspire\ServiceDefaults\ServiceDefaults.csproj" />
   </ItemGroup>
+
+  <Target Name="AddLibManFilesToStaticWebAssets" AfterTargets="LibraryManagerRestore">
+    <ItemGroup>
+      <Content Remove="wwwroot\lib\**" />
+      <Content Include="wwwroot\lib\**" ExcludeFromSingleFile="true" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 
 </Project>

@@ -1,0 +1,15 @@
+.input-validation-error {
+  border-color: var(--bs-form-invalid-border-color);
+}
+
+.input-validation-error:focus {
+  border-color: var(--bs-form-invalid-border-color);
+  box-shadow: 0 0 0 0.25rem rgba(var(--bs-danger-rgb), 0.25);
+}
+
+.field-validation-error {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875em;
+  color: var(--bs-form-invalid-color);
+}
