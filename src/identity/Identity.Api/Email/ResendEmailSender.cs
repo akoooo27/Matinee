@@ -90,7 +90,7 @@ internal sealed class ResendEmailSender
         {
             logger.LogError
             (
-                "Failed to send {EmailKind} email to user {UserId}: Resend error {ResendErrorType}, HTTP status {ResendStatusCode}",
+                message: "Failed to send {EmailKind} email to user {UserId}: Resend error {ResendErrorType}, HTTP status {ResendStatusCode}",
                 kind,
                 user.Id,
                 exception.ErrorType,
@@ -104,7 +104,7 @@ internal sealed class ResendEmailSender
         {
             logger.LogInformation
             (
-                "Sent {EmailKind} email {ResendEmailId} to user {UserId}",
+                message: "Sent {EmailKind} email {ResendEmailId} to user {UserId}",
                 kind,
                 response.Content,
                 user.Id
