@@ -1,12 +1,16 @@
 using Duende.IdentityServer.EntityFramework.DbContexts;
 
 using Identity.Api.Database;
+using Identity.Api.Email;
 using Identity.Api.IdentityServer;
 using Identity.Api.Users;
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.Options;
+
+using Resend;
 
 namespace Identity.Api;
 
@@ -18,7 +22,9 @@ internal static class DependencyInjection
     {
         builder.AddDatabase();
 
-        builder.Services.AddIdentityProvider();
+        builder.Services
+            .AddIdentityProvider()
+            .AddEmailSender(builder.Configuration);
 
         return builder;
     }
@@ -59,7 +65,7 @@ internal static class DependencyInjection
         );
     }
 
-    private static void AddIdentityProvider(this IServiceCollection services)
+    private static IServiceCollection AddIdentityProvider(this IServiceCollection services)
     {
         services.AddAuthorization();
 
@@ -83,5 +89,27 @@ internal static class DependencyInjection
                 options.EnableTokenCleanup = true;
             })
             .AddServerSideSessions();
+
+        return services;
+    }
+
+    private static void AddEmailSender(this IServiceCollection services, IConfiguration configuration)
+    {
+        services
+            .AddOptions<ResendOptions>()
+            .Bind(configuration.GetSection(ResendOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddResend(_ => { });
+
+        services
+            .AddOptions<ResendClientOptions>()
+            .Configure<IOptions<ResendOptions>>((client, resendOptions) =>
+            {
+                client.ApiToken = resendOptions.Value.ApiToken;
+            });
+
+        services.AddTransient<IEmailSender<ApplicationUser>, ResendEmailSender>();
     }
 }

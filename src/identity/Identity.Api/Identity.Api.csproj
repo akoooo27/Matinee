@@ -14,6 +14,8 @@
     <PackageReference Include="Duende.IdentityServer" />
     <PackageReference Include="Duende.IdentityServer.EntityFramework" />
     <PackageReference Include="Duende.IdentityServer.AspNetIdentity" />
+    
+    <PackageReference Include="Resend" />
   </ItemGroup>
 
   <ItemGroup>

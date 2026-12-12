@@ -12,6 +12,7 @@
     <!-- Aspire hosting -->
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Azure.KeyVault" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.SqlServer" Version="17.0.1" />
     <!-- Ships only as previews; this is the build that matches Aspire 17.0.1 -->
     <PackageVersion Include="Aspire.Hosting.EntityFrameworkCore" Version="17.0.1-preview.1.26602.2" />
@@ -31,6 +32,8 @@
     <PackageVersion Include="Duende.IdentityServer" Version="8.1.0" />
     <PackageVersion Include="Duende.IdentityServer.EntityFramework" Version="8.1.0" />
     <PackageVersion Include="Duende.IdentityServer.AspNetIdentity" Version="8.1.0" />
+    
+    <PackageVersion Include="Resend" Version="0.30.0" />
     
     <!-- Aspire ServiceDefaults -->
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
