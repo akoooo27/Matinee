@@ -89,6 +89,12 @@
           "Mono.TextTemplating": "3.0.0"
         }
       },
+      "Resend": {
+        "type": "Direct",
+        "requested": "[0.30.0, )",
+        "resolved": "0.30.0",
+        "contentHash": "KdvEczahx3jBTdZp9yl2aTBhg00mII2F/IsOh5LYWpF9s2dUfaRpbw/u8K9OtrsylU9qFz0O51zzlwZvFBcl4A=="
+      },
       "SonarAnalyzer.CSharp": {
         "type": "Direct",
         "requested": "[10.38.0.16364, )",
