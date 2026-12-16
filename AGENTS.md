@@ -41,3 +41,19 @@ feat(service-defaults): add EF Core and Npgsql telemetry
 - Never add `Co-Authored-By:` (or any other AI/tool attribution) to commit messages or pull request descriptions.
 
 One logical change per commit. Never commit secrets or local-only files such as `.claude/settings.local.json`.
+
+## Pull requests
+
+Every pull request has a detailed title and description, and labels when they help.
+
+**Title**
+- Says specifically what the pull request changes, in the Conventional Commits form of a commit title.
+
+**Description**
+- Explains what changed and why, how it was verified, and anything left for the reviewer, such as manual steps, follow-ups or risks.
+- Uses headings and `-` bullets.
+
+**Labels**
+- Add the repository's existing labels that describe the change. Ask before creating a new label.
+
+The no-attribution rule under Commit messages applies to pull requests too.
