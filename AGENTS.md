@@ -1,5 +1,13 @@
 # Agent guidelines
 
+## Decisions
+
+Never take a decision automatically. Clarify it with the user first.
+
+- When the task, this file or the code does not settle a choice, stop and ask before acting on it. Do not pick a default and report it afterwards.
+- This covers, among others: tools and test runners, packages and versions, build, analyzer and editor settings, file and folder layout, branches and commits, and how to read an unclear requirement.
+- Present the options you see with their trade-offs, and say which one you recommend.
+
 ## Commit messages
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). Every commit has a title and a description.

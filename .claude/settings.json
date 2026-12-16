@@ -6,7 +6,8 @@
   "enabledPlugins": {
     "aspire@aspire-skills": true,
     "testing@skill-forge": true,
-    "dotnet11@dotnet-agent-skills": true
+    "dotnet11@dotnet-agent-skills": true,
+    "prompting@skill-forge": true
   },
   "extraKnownMarketplaces": {
     "aspire-skills": {
