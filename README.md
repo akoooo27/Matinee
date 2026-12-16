@@ -15,6 +15,7 @@
 [![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-000000?style=for-the-badge&logo=opentelemetry&logoColor=white)](https://opentelemetry.io)
 [![Tests: xUnit v3](https://img.shields.io/badge/tests-xUnit_v3-2EA043?style=for-the-badge)](https://xunit.net)
 
+[![CI](https://img.shields.io/github/actions/workflow/status/akoooo27/Matinee/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/akoooo27/Matinee/actions/workflows/ci.yml)
 [![roadmap.sh project 11](https://img.shields.io/badge/roadmap.sh-project_11-FFE600?style=for-the-badge&labelColor=000000)](https://roadmap.sh/backend/project-ideas#11-movie-reservation-system)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F7DF1E?style=for-the-badge)](LICENSE)
 [![Pull requests: not accepted](https://img.shields.io/badge/pull_requests-not_accepted-555555?style=for-the-badge)](#-contributing)
@@ -27,6 +28,7 @@
 [Project layout](#-project-layout) •
 [Getting started](#-getting-started) •
 [Testing](#-testing) •
+[Continuous integration](#-continuous-integration) •
 [License](#-license)
 
 </div>
@@ -134,6 +136,13 @@ sequenceDiagram
 
 ```text
 Matinee/
+├── .config/
+│   └── dotnet-tools.json           # local .NET tools, such as dotnet-ef
+├── .github/
+│   ├── workflows/
+│   │   └── ci.yml                  # CI: lint, build and test
+│   ├── actionlint.yaml             # runner labels actionlint doesn't know yet
+│   └── dependabot.yml              # weekly updates for packages, the SDK and actions
 ├── aspire/
 │   ├── AppHost/                    # starts everything locally and opens the Aspire dashboard
 │   └── ServiceDefaults/            # telemetry, health checks, resilience, service discovery
@@ -147,7 +156,8 @@ Matinee/
 ├── Directory.Build.props           # settings every project shares: net11.0, analyzers
 ├── Directory.Packages.props        # every package version, in one place
 ├── global.json                     # pins the .NET SDK version
-└── Matinee.slnx                    # the solution
+├── Matinee.slnx                    # the solution
+└── SECURITY.md                     # how to report a vulnerability
 ```
 
 ### 🔔 The shared kernel and domain events
@@ -226,6 +236,30 @@ public void An_event_carries_exactly_the_occurrence_time_it_was_given()
 ```
 
 Run them all with `dotnet test`.
+
+---
+
+## 🔄 Continuous integration
+
+Every pull request to `main` runs two checks on [GitHub Actions](https://github.com/akoooo27/Matinee/actions/workflows/ci.yml), and nothing merges into `main` until both pass.
+
+| Check | What it does |
+|---|---|
+| **Lint** | Checks whitespace formatting, which the build doesn't, and lints the workflow files with [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh) |
+| **Build and test** | Restores the packages and audits them for known vulnerabilities, builds in Release with warnings as errors, runs the tests and attaches their results |
+
+The same workflow also runs on every push to `main`, every Monday to catch newly published vulnerabilities, and on demand. [Dependabot](https://docs.github.com/code-security/dependabot) proposes updates for the packages, the SDK and the actions every Monday.
+
+Run the same checks locally before you push:
+
+```bash
+dotnet format whitespace Matinee.slnx --verify-no-changes
+dotnet restore Matinee.slnx
+dotnet build Matinee.slnx --configuration Release --no-restore
+dotnet test Matinee.slnx --configuration Release --no-build
+actionlint   # brew install actionlint
+zizmor .     # brew install zizmor
+```
 
 ---
 
