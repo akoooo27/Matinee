@@ -42,19 +42,23 @@ dotnet test \
   --project tests/SharedKernel.UnitTests/SharedKernel.UnitTests.csproj \
   --configuration Release \
   --no-build \
-  --minimum-expected-tests 7 \
   --results-directory "$PWD/TestResults" \
   -- \
+  --minimum-expected-tests 7 \
   --fail-skips on \
   --report-xunit-trx \
-  --report-xunit-trx-filename SharedKernel.UnitTests.trx
+  --report-xunit-trx-filename SharedKernel.UnitTests.trx \
+  --coverage \
+  --coverage-output-format cobertura \
+  --coverage-output SharedKernel.UnitTests.cobertura.xml
 test -s TestResults/SharedKernel.UnitTests.trx
 git diff --exit-code -- '**/packages.lock.json'
 ```
 
-Expect seven passing tests and a report at `TestResults/SharedKernel.UnitTests.trx`.
-The test command fails if a test is skipped or fewer than seven tests run.
-This catches discovery failures even when every discovered test passes.
+Expect seven passing tests. The runner writes `SharedKernel.UnitTests.trx` and
+`SharedKernel.UnitTests.cobertura.xml` to `TestResults/`.
+Keep `--minimum-expected-tests 7` after `--` so the test module enforces the minimum
+and reports discovery failures. A skipped test also fails the run.
 
 ## Pull request checks
 
@@ -63,6 +67,9 @@ Every pull request into `main` must be up to date and pass both jobs in the [CI 
 - **Build and test** runs the Release build and tests above. [Central package versions](Directory.Packages.props)
   and the two committed NuGet lock files keep dependency resolution reproducible.
   The [build settings](Directory.Build.props) treat compiler and analyzer warnings as errors.
+  The [C# style rules](.editorconfig) enforce formatting, explicit local types, braces and file-scoped namespaces.
+  CI adds `--report-gh` for failure annotations and a job summary with test results and coverage.
+  The `unit-test-results` artifact keeps both reports for seven days. Coverage has no minimum threshold.
 - **Workflow lint** checks GitHub Actions syntax, shell scripts and workflow security.
   To run it locally, put [actionlint 1.7.12](https://github.com/rhysd/actionlint/releases/tag/v1.7.12),
   [ShellCheck](https://github.com/koalaman/shellcheck#installing) and
@@ -75,7 +82,9 @@ actionlint
 zizmor --offline --min-severity medium .github/workflows
 ```
 
-The [C# coding guide](docs/coding-style.md) covers conventions that require human review.
+The [C# coding guide](docs/coding-style.md) covers conventions that require human review,
+including named arguments and Arrange, Act and Assert comments.
+GitHub's CodeQL default setup scans C# and GitHub Actions separately. Its findings are advisory.
 [Dependabot](.github/dependabot.yml) checks NuGet packages, GitHub Actions and the SDK every Monday.
 I review and merge dependency updates manually.
 
