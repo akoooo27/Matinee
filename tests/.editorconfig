@@ -1,4 +1,4 @@
-# Shop test-specific conventions.
+# Matinee test-specific conventions.
 # All other settings are inherited from the root .editorconfig.
 
 [*.cs]
