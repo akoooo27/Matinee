@@ -3,4 +3,7 @@
   <Folder Name="/src/Shared/">
     <Project Path="src/Shared/SharedKernel/SharedKernel.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SharedKernel.UnitTests/SharedKernel.UnitTests.csproj" />
+  </Folder>
 </Solution>

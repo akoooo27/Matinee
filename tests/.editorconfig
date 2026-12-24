@@ -1,0 +1,11 @@
+# Shop test-specific conventions.
+# All other settings are inherited from the root .editorconfig.
+
+[*.cs]
+
+# Behavioral test names use underscores to separate words.
+dotnet_diagnostic.CA1707.severity = none
+
+# Test classes, fixtures and supporting public types may require
+# public accessibility for discovery and framework integration.
+dotnet_diagnostic.CA1515.severity = none
