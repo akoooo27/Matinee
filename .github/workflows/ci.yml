@@ -39,7 +39,7 @@ jobs:
           curl -fsSL --proto '=https' --retry 3 -o zizmor.tar.gz \
             "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/zizmor-x86_64-unknown-linux-gnu.tar.gz"
 
-          printf '%s  %s\n' "$ACTIONLINT_SHA256" actionlint.tar.gz "$ZIZMOR_SHA256" zizmor.tar.gz | sha256sum -c -
+          printf '%s  %s\n' "$ACTIONLINT_SHA256" actionlint.tar.gz "$ZIZMOR_SHA256" zizmor.tar.gz | sha256sum --strict -c -
           tar -xzf actionlint.tar.gz actionlint
           tar -xzf zizmor.tar.gz zizmor
 
