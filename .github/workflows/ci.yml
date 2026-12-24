@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  dotnet:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          check-latest: false
+          skip-lts-prepass: true
+
+      - name: Show .NET environment
+        run: dotnet --info
+
+      - name: Restore locked dependencies
+        run: |
+          git ls-files --error-unmatch \
+            src/Shared/SharedKernel/packages.lock.json \
+            tests/SharedKernel.UnitTests/packages.lock.json
+          dotnet restore sculpin.slnx --locked-mode
+
+      - name: Build solution
+        run: dotnet build sculpin.slnx --configuration Release --no-restore
+
+      - name: Run SharedKernel unit tests
+        timeout-minutes: 5
+        run: |
+          dotnet test \
+            --project tests/SharedKernel.UnitTests/SharedKernel.UnitTests.csproj \
+            --configuration Release \
+            --no-build \
+            --minimum-expected-tests 7 \
+            --results-directory "$PWD/TestResults" \
+            -- \
+            --fail-skips on \
+            --report-xunit-trx \
+            --report-xunit-trx-filename SharedKernel.UnitTests.trx
+          test -s TestResults/SharedKernel.UnitTests.trx
+
+      - name: Verify lock files are unchanged
+        run: git diff --exit-code -- '**/packages.lock.json'
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-test-results
+          path: TestResults/*.trx
+          retention-days: 7
+          if-no-files-found: warn
