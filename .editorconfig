@@ -12,6 +12,7 @@ indent_size = 2
 indent_size = 4
 tab_width = 4
 insert_final_newline = true
+dotnet_diagnostic.IDE0055.severity = error
 
 # Import organization
 
@@ -33,9 +34,10 @@ dotnet_style_predefined_type_for_member_access = true:silent
 
 # Explicit local types
 
-csharp_style_var_elsewhere = false:suggestion
-csharp_style_var_for_built_in_types = false:suggestion
-csharp_style_var_when_type_is_apparent = false:suggestion
+csharp_style_var_elsewhere = false
+csharp_style_var_for_built_in_types = false
+csharp_style_var_when_type_is_apparent = false
+dotnet_diagnostic.IDE0008.severity = error
 
 # Parentheses and precedence
 
@@ -57,7 +59,8 @@ csharp_style_prefer_readonly_struct_member = true:suggestion
 # Namespaces and declarations
 
 dotnet_style_namespace_match_folder = true:suggestion
-csharp_style_namespace_declarations = file_scoped:suggestion
+csharp_style_namespace_declarations = file_scoped
+dotnet_diagnostic.IDE0161.severity = error
 csharp_style_prefer_top_level_statements = true:silent
 
 # Constructor changes require semantic review.
@@ -133,7 +136,8 @@ csharp_style_prefer_method_group_conversion = true:silent
 
 # Blocks and resource management
 
-csharp_prefer_braces = true:suggestion
+csharp_prefer_braces = true
+dotnet_diagnostic.IDE0011.severity = error
 csharp_prefer_simple_using_statement = true:suggestion
 
 # Unused values and parameters

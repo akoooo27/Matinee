@@ -89,22 +89,28 @@ jobs:
             --project tests/SharedKernel.UnitTests/SharedKernel.UnitTests.csproj \
             --configuration Release \
             --no-build \
-            --minimum-expected-tests 7 \
             --results-directory "$PWD/TestResults" \
             -- \
+            --minimum-expected-tests 7 \
             --fail-skips on \
             --report-xunit-trx \
-            --report-xunit-trx-filename SharedKernel.UnitTests.trx
+            --report-xunit-trx-filename SharedKernel.UnitTests.trx \
+            --coverage \
+            --coverage-output-format cobertura \
+            --coverage-output SharedKernel.UnitTests.cobertura.xml \
+            --report-gh
           test -s TestResults/SharedKernel.UnitTests.trx
 
       - name: Verify lock files are unchanged
         run: git diff --exit-code -- '**/packages.lock.json'
 
-      - name: Upload test results
+      - name: Upload test results and coverage
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unit-test-results
-          path: TestResults/*.trx
+          path: |
+            TestResults/*.trx
+            TestResults/*.cobertura.xml
           retention-days: 7
           if-no-files-found: warn
