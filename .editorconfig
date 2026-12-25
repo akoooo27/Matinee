@@ -354,3 +354,7 @@ dotnet_diagnostic.CA1515.severity = none
 [src/Infrastructure/Database/Migrations/**.cs]
 generated_code = true
 dotnet_analyzer_diagnostic.severity = none
+
+[src/Services/Identity/Identity.Api/Database/Migrations/**.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
