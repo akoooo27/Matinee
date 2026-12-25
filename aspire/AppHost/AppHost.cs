@@ -1,10 +1,35 @@
+using Aspire.Hosting.Dotnet;
+using Aspire.Hosting.EntityFrameworkCore;
+
 IDistributedApplicationBuilder builder = DistributedApplication.CreateBuilder(args);
 
-builder.AddPostgres("postgres")
+IResourceBuilder<PostgresDatabaseResource> identityDb = builder
+    .AddPostgres("postgres")
     .WithPgWeb()
-    .WithDataVolume();
+    .WithDataVolume()
+    .AddDatabase("identity-db");
 
-builder.AddDotnetProject("identity-api", "../../src/Services/Identity/Identity.Api/Identity.Api.csproj")
+IResourceBuilder<DotnetProjectResource> identityApi = builder
+    .AddDotnetProject("identity-api", "../../src/Services/Identity/Identity.Api/Identity.Api.csproj")
+    .WithReference(identityDb)
     .WithHttpHealthCheck("/health");
+
+IResourceBuilder<EFMigrationResource> identityCoreMigrations = identityApi
+    .AddEFMigrations("identity-core-migrations", "Identity.Api.Database.ApplicationDbContext")
+    .WithMigrationOutputDirectory("Database/Migrations/IdentityCore")
+    .WaitFor(identityDb)
+    .RunDatabaseUpdateOnStart();
+
+IResourceBuilder<EFMigrationResource> identityServerMigrations = identityApi
+    .AddEFMigrations(
+        "identity-server-migrations",
+        "Duende.IdentityServer.EntityFramework.DbContexts.PersistedGrantDbContext")
+    .WithMigrationOutputDirectory("Database/Migrations/IdentityServer")
+    .WaitFor(identityDb)
+    .RunDatabaseUpdateOnStart();
+
+identityApi
+    .WaitForCompletion(identityCoreMigrations)
+    .WaitForCompletion(identityServerMigrations);
 
 await builder.Build().RunAsync();
