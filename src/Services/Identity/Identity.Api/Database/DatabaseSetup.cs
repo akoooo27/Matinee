@@ -6,10 +6,12 @@ namespace Identity.Api.Database;
 
 internal static class DatabaseSetup
 {
+    private const string ConnectionName = "identity-db";
+
     public static IHostApplicationBuilder AddDatabase(this IHostApplicationBuilder builder)
     {
         builder.AddNpgsqlDbContext<ApplicationDbContext>(
-            ApplicationDbContext.ConnectionName,
+            ConnectionName,
             configureDbContextOptions: options =>
             {
                 options.UseNpgsql(npgsql =>
@@ -21,7 +23,7 @@ internal static class DatabaseSetup
             });
 
         builder.AddNpgsqlDbContext<PersistedGrantDbContext>(
-            ApplicationDbContext.ConnectionName,
+            ConnectionName,
             configureDbContextOptions: options =>
             {
                 options.UseNpgsql(npgsql =>
@@ -29,6 +31,18 @@ internal static class DatabaseSetup
                     npgsql
                         .MigrationsAssembly(typeof(ApplicationDbContext).Assembly)
                         .MigrationsHistoryTable("__ef_migrations_history", Schemas.IdentityServer);
+                });
+
+                options.UseSnakeCaseNamingConvention();
+            });
+
+        builder.AddNpgsqlDbContext<DataProtectionDbContext>(
+            ConnectionName,
+            configureDbContextOptions: static options =>
+            {
+                options.UseNpgsql(static npgsql =>
+                {
+                    npgsql.MigrationsHistoryTable("__ef_migrations_history", Schemas.DataProtection);
                 });
 
                 options.UseSnakeCaseNamingConvention();

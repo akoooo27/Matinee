@@ -28,8 +28,15 @@ IResourceBuilder<EFMigrationResource> identityServerMigrations = identityApi
     .WaitFor(identityDb)
     .RunDatabaseUpdateOnStart();
 
+IResourceBuilder<EFMigrationResource> dataProtectionMigrations = identityApi
+    .AddEFMigrations("identity-data-protection-migrations", "Identity.Api.Database.DataProtectionDbContext")
+    .WithMigrationOutputDirectory("Database/Migrations/DataProtection")
+    .WaitFor(identityDb)
+    .RunDatabaseUpdateOnStart();
+
 identityApi
     .WaitForCompletion(identityCoreMigrations)
-    .WaitForCompletion(identityServerMigrations);
+    .WaitForCompletion(identityServerMigrations)
+    .WaitForCompletion(dataProtectionMigrations);
 
 await builder.Build().RunAsync();

@@ -1,4 +1,5 @@
 using Identity.Api.Database;
+using Identity.Api.DataProtection;
 using Identity.Api.IdentityCore;
 using Identity.Api.IdentityServer;
 
@@ -10,6 +11,7 @@ internal static class DependencyInjection
     {
         builder
             .AddDatabase()
+            .AddDataProtection()
             .AddIdentityProvider()
             .AddIdentityServer();
 
