@@ -1,0 +1,32 @@
+[plugins."aspire@aspire-skills"]
+enabled = true
+
+[plugins."duende-skills@duende-skills"]
+enabled = true
+
+[plugins."api@skill-forge"]
+enabled = true
+
+[plugins."architecture@skill-forge"]
+enabled = true
+
+[plugins."ddd@skill-forge"]
+enabled = true
+
+[plugins."design@skill-forge"]
+enabled = true
+
+[plugins."dotnet@skill-forge"]
+enabled = true
+
+[plugins."messaging@skill-forge"]
+enabled = true
+
+[plugins."persistence@skill-forge"]
+enabled = true
+
+[plugins."prompting@skill-forge"]
+enabled = true
+
+[plugins."testing@skill-forge"]
+enabled = true
