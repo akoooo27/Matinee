@@ -4,7 +4,7 @@ Matinee is my C# and .NET 11 implementation of the
 [Movie Reservation System](https://roadmap.sh/projects/movie-reservation-system) from roadmap.sh.
 I’m building a backend for browsing showtimes, choosing seats and managing reservations.
 
-**In development.** The Identity API runs locally with PostgreSQL and serves an OpenID Connect
+**In development.** The Identity API runs locally with PostgreSQL and RabbitMQ and serves an OpenID Connect
 discovery document. Customer sign-in, showtimes and reservations are still planned.
 
 ## Run locally
@@ -18,8 +18,13 @@ dotnet tool restore
 aspire run
 ```
 
-Open the dashboard URL printed by Aspire. Once `identity-api` is healthy, try these requests in
-another terminal. They use the [default HTTPS port](src/Services/Identity/Identity.Api/Properties/launchSettings.json).
+Aspire starts PostgreSQL and RabbitMQ in Docker. Open the dashboard URL printed by Aspire and
+select **Manage** on `rabbitmq` to open the RabbitMQ management UI. Aspire assigns the host port.
+For the login, reveal `RABBITMQ_DEFAULT_USER` and `RABBITMQ_DEFAULT_PASS` in the resource's
+environment variables in the dashboard.
+
+Once `identity-api` is healthy, try these requests in another terminal.
+They use the [default HTTPS port](src/Services/Identity/Identity.Api/Properties/launchSettings.json).
 
 ```sh
 curl -fsS https://localhost:7166/health
@@ -30,7 +35,7 @@ Expect `Healthy` from the first request and JSON with the issuer and protocol en
 The root path (`/`) returns 404.
 
 If your machine doesn’t trust the local HTTPS certificate, run `dotnet dev-certs https --trust`.
-Press `Ctrl+C` to stop Aspire. PostgreSQL keeps its data in a Docker volume.
+Press `Ctrl+C` to stop Aspire. PostgreSQL and RabbitMQ keep their data in separate Docker volumes.
 
 ## Inside the Identity API
 
@@ -41,7 +46,7 @@ There’s no registered client or sign-in page yet.
 The three [EF Core contexts](src/Services/Identity/Identity.Api/Database/DatabaseSetup.cs) share one
 PostgreSQL database, `identity-db`. Each has its own schema and migration history so I can change
 the tables for one context independently of the others. The [Aspire AppHost](aspire/AppHost/AppHost.cs)
-waits for all three migration jobs to finish before starting the API.
+waits for all three migration jobs to finish and for RabbitMQ to be healthy before starting the API.
 
 | Schema | What it stores |
 | --- | --- |
@@ -49,13 +54,26 @@ waits for all three migration jobs to finish before starting the API.
 | `identity_server` | [Duende IdentityServer](src/Services/Identity/Identity.Api/IdentityServer/IdentityServerSetup.cs) operational data, including persisted grants and device codes |
 | `data_protection` | [ASP.NET Core Data Protection](src/Services/Identity/Identity.Api/DataProtection/DataProtectionSetup.cs) keys so the API can read protected data after a restart |
 
-[Wolverine](src/Services/Identity/Identity.Api/Messaging/MessagingSetup.cs) owns the `wolverine` schema in
-`identity-db`. It creates and updates its message storage at API startup, after the three EF migrations.
+### Messaging
+
+[Wolverine](src/Services/Identity/Identity.Api/Messaging/MessagingSetup.cs) stores its durable inbox and
+transactional outbox in PostgreSQL. It owns the `wolverine` schema in `identity-db` and creates and
+updates its tables at API startup, after the three EF migrations.
 In production, provision the schema with the API role as owner so it can upgrade its tables without
 permission to create schemas or alter Identity tables.
 
-No events or destinations are configured yet. `PublishAsync` can succeed without writing an envelope
-if no route matches. Verify the durable route before relying on publication.
+RabbitMQ will carry integration events between services. Aspire supplies the broker URI through
+`ConnectionStrings__rabbitmq`. Outside Aspire, supply an AMQP or AMQPS URI through the same environment
+variable or set `ConnectionStrings:rabbitmq` in a .NET configuration provider such as user secrets.
+
+Wolverine manages the connection. The API only needs a sending connection, so it skips the listening
+connection and the per-instance request/reply queue. Publisher confirms and confirmation tracking make
+Wolverine wait for RabbitMQ to acknowledge a publish before treating the outbox send as successful.
+An acknowledgement does not guarantee that a queue matched or that a consumer processed the event.
+
+Event contracts, exchanges, queues, bindings, routing keys, routing conventions and consumers are still
+undecided. `PublishAsync` can succeed without writing an envelope if no route matches. Verify the
+durable route and its broker bindings before relying on publication.
 
 For operations that use `UserManager`, start a transaction inside EF's execution strategy **before**
 the first Identity call, since the store saves internally. Resolve `UserManager` and

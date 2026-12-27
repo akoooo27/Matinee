@@ -3,15 +3,23 @@ using Aspire.Hosting.EntityFrameworkCore;
 
 IDistributedApplicationBuilder builder = DistributedApplication.CreateBuilder(args);
 
-IResourceBuilder<PostgresDatabaseResource> identityDb = builder
+IResourceBuilder<PostgresServerResource> postgres = builder
     .AddPostgres("postgres")
     .WithPgWeb()
-    .WithDataVolume()
-    .AddDatabase("identity-db");
+    .WithDataVolume();
+
+IResourceBuilder<PostgresDatabaseResource> identityDb = postgres.AddDatabase("identity-db");
+
+IResourceBuilder<RabbitMQServerResource> rabbitMq = builder
+    .AddRabbitMQ("rabbitmq")
+    .WithManagementPlugin()
+    .WithDataVolume();
 
 IResourceBuilder<DotnetProjectResource> identityApi = builder
     .AddDotnetProject("identity-api", "../../src/Services/Identity/Identity.Api/Identity.Api.csproj")
     .WithReference(identityDb)
+    .WithReference(rabbitMq)
+    .WaitFor(rabbitMq)
     .WithHttpHealthCheck("/health");
 
 IResourceBuilder<EFMigrationResource> identityCoreMigrations = identityApi

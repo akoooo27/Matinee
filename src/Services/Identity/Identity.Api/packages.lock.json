@@ -154,6 +154,17 @@
           "WolverineFx.RDBMS": "7.4.3"
         }
       },
+      "WolverineFx.RabbitMQ": {
+        "type": "Direct",
+        "requested": "[7.4.3, )",
+        "resolved": "7.4.3",
+        "contentHash": "AWu3psHKEeZ6lRS7z/SUrAtdYhXIn9ElruHytiGdLTjRCE2qlQCtfDNmtL4LODi2JkM9TsiJ8H93D8Iigc4i3g==",
+        "dependencies": {
+          "RabbitMQ.Client": "7.2.2",
+          "WolverineFx": "7.4.3",
+          "WolverineFx.Newtonsoft": "7.4.3"
+        }
+      },
       "Cronos": {
         "type": "Transitive",
         "resolved": "0.11.0",
@@ -535,6 +546,11 @@
         "resolved": "4.0.1",
         "contentHash": "jegBasNndmG21G3BmT51suFDCIz/sLN81j+IxmkZ4iWoaDi8LygeHiyNnYbXz5OQh9nCRJFIx1+PJrlYi1Gc9Q=="
       },
+      "Newtonsoft.Json": {
+        "type": "Transitive",
+        "resolved": "13.0.3",
+        "contentHash": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ=="
+      },
       "Npgsql": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -601,6 +617,11 @@
         "dependencies": {
           "Polly.Core": "8.7.0"
         }
+      },
+      "RabbitMQ.Client": {
+        "type": "Transitive",
+        "resolved": "7.2.2",
+        "contentHash": "k4b6RnTXpLbsF96V93ooNYxgPMnoA2tEm24B6AXNJr1mG8wwNYdA1XJtgU66L5xqeGyveS7SJriRzlX3cbqQNA=="
       },
       "Spectre.Console": {
         "type": "Transitive",
@@ -709,6 +730,15 @@
         "type": "Transitive",
         "resolved": "7.4.3",
         "contentHash": "kErecf7n6XS9TON9rmzzX/ZuKHtd0BwM9qvBBc4Qw8oVDy/oVT9iN0C0ZagvN66hsbIoWIxAM3c/b3sbOjF9Gw=="
+      },
+      "WolverineFx.Newtonsoft": {
+        "type": "Transitive",
+        "resolved": "7.4.3",
+        "contentHash": "N2ESEXo62c/2d6Lsr+Bt8JmBc5stzm7804yc89WYBdlfy1qNOWaU+9VXBae35/A9akcI3YdxlzB6h2NH4+NrZg==",
+        "dependencies": {
+          "Newtonsoft.Json": "13.0.3",
+          "WolverineFx": "7.4.3"
+        }
       },
       "WolverineFx.RDBMS": {
         "type": "Transitive",
