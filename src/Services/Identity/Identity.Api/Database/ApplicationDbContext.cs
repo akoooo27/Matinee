@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
+using Wolverine.EntityFrameworkCore;
+
 namespace Identity.Api.Database;
 
 internal sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
@@ -16,5 +18,6 @@ internal sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext
 
         builder.HasDefaultSchema(Schemas.IdentityCore);
         builder.MapIdentityTables();
+        builder.MapWolverineEnvelopeStorage(Schemas.Wolverine);
     }
 }

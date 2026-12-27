@@ -49,6 +49,21 @@ waits for all three migration jobs to finish before starting the API.
 | `identity_server` | [Duende IdentityServer](src/Services/Identity/Identity.Api/IdentityServer/IdentityServerSetup.cs) operational data, including persisted grants and device codes |
 | `data_protection` | [ASP.NET Core Data Protection](src/Services/Identity/Identity.Api/DataProtection/DataProtectionSetup.cs) keys so the API can read protected data after a restart |
 
+[Wolverine](src/Services/Identity/Identity.Api/Messaging/MessagingSetup.cs) owns the `wolverine` schema in
+`identity-db`. It creates and updates its message storage at API startup, after the three EF migrations.
+In production, provision the schema with the API role as owner so it can upgrade its tables without
+permission to create schemas or alter Identity tables.
+
+No events or destinations are configured yet. `PublishAsync` can succeed without writing an envelope
+if no route matches. Verify the durable route before relying on publication.
+
+For operations that use `UserManager`, start a transaction inside EF's execution strategy **before**
+the first Identity call, since the store saves internally. Resolve `UserManager` and
+`IDbContextOutbox<ApplicationDbContext>` in the same fresh scope for each attempt. On success, stage
+the event through the outbox, save the context and commit. Call `FlushOutgoingMessagesAsync()` after
+the commit, outside the retry loop. In Wolverine 7.4.3, `SaveChangesAndFlushMessagesAsync()` would
+commit the active transaction itself.
+
 [ServiceDefaults](aspire/ServiceDefaults/Extensions.cs) adds OpenTelemetry tracing for HTTP, EF Core
 and Npgsql. It maps `/health` and `/alive` in development and excludes those probes from request traces.
 

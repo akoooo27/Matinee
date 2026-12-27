@@ -6,7 +6,7 @@ namespace Identity.Api.Database;
 
 internal static class DatabaseSetup
 {
-    private const string ConnectionName = "identity-db";
+    public const string ConnectionName = "identity-db";
 
     public static IHostApplicationBuilder AddDatabase(this IHostApplicationBuilder builder)
     {
