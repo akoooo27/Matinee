@@ -9,6 +9,7 @@ IResourceBuilder<PostgresServerResource> postgres = builder
     .WithDataVolume();
 
 IResourceBuilder<PostgresDatabaseResource> identityDb = postgres.AddDatabase("identity-db");
+IResourceBuilder<PostgresDatabaseResource> notificationsDb = postgres.AddDatabase("notifications-db");
 
 IResourceBuilder<RabbitMQServerResource> rabbitMq = builder
     .AddRabbitMQ("rabbitmq")
@@ -46,5 +47,15 @@ identityApi
     .WaitForCompletion(identityCoreMigrations)
     .WaitForCompletion(identityServerMigrations)
     .WaitForCompletion(dataProtectionMigrations);
+
+builder
+    .AddDotnetProject(
+        "notifications-api",
+        "../../src/Services/Notifications/Notifications.Api/Notifications.Api.csproj")
+    .WithReference(notificationsDb)
+    .WithReference(rabbitMq)
+    .WaitFor(notificationsDb)
+    .WaitFor(rabbitMq)
+    .WithHttpHealthCheck("/health");
 
 await builder.Build().RunAsync();
