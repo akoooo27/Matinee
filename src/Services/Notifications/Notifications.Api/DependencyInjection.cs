@@ -1,4 +1,5 @@
 using Notifications.Api.Database;
+using Notifications.Api.Email;
 using Notifications.Api.Messaging;
 
 namespace Notifications.Api;
@@ -9,6 +10,7 @@ internal static class DependencyInjection
     {
         return builder
             .AddDatabase()
-            .AddMessaging();
+            .AddMessaging()
+            .AddEmail();
     }
 }

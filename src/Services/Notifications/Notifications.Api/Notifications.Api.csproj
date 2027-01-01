@@ -10,6 +10,15 @@
     <PackageReference Include="WolverineFx.EntityFrameworkCore" />
     <PackageReference Include="WolverineFx.Postgresql" />
     <PackageReference Include="WolverineFx.RabbitMQ" />
+
+    <PackageReference Include="jcamp.FluentEmail.MailKit" />
+    <PackageReference Include="jcamp.FluentEmail.Liquid" />
+    <PackageReference Include="MailKit" />
+    <PackageReference Include="Fluid.Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="EmailTemplates/**/*.liquid" />
   </ItemGroup>
 
   <ItemGroup>

@@ -11,6 +11,7 @@
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
     <PackageReference Include="Aspire.Hosting.EntityFrameworkCore" />
     <PackageReference Include="Aspire.Hosting.RabbitMQ" />
+    <PackageReference Include="CommunityToolkit.Aspire.Hosting.MailPit" />
 
     <!-- GHSA-r5w3-c3gf-w53h. Remove this reference and its central version once Aspire resolves 18.1.2 or later. -->
     <PackageReference Include="YamlDotNet" />

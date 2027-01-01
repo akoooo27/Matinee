@@ -170,6 +170,16 @@
           "YamlDotNet": "18.1.0"
         }
       },
+      "CommunityToolkit.Aspire.Hosting.MailPit": {
+        "type": "Direct",
+        "requested": "[17.0.2, )",
+        "resolved": "17.0.2",
+        "contentHash": "uYy7O8GBBizds83CTTN9uziiwDp1IkFscsmuBIJ/zopOg7bunCdUyLINptS4bugXkeqykgAg6OVw9K0y5pt1/w==",
+        "dependencies": {
+          "Aspire.Hosting": "17.0.2",
+          "YamlDotNet": "18.1.2"
+        }
+      },
       "SonarAnalyzer.CSharp": {
         "type": "Direct",
         "requested": "[10.38.0.16364, )",
