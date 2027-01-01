@@ -2,11 +2,12 @@
 
 Matinee is my C# and .NET 11 implementation of the
 [Movie Reservation System](https://roadmap.sh/projects/movie-reservation-system) from roadmap.sh.
-I’m building a backend for browsing showtimes, choosing seats and managing reservations.
+I’m building an application for browsing showtimes, choosing seats and managing reservations.
 
-**In development.** The Identity and Notifications APIs run locally through Aspire. Identity serves
-an OpenID Connect discovery document. Notifications is configured to send email to Mailpit, but no
-application workflow sends email yet.
+**In development.** Aspire runs a standalone Blazor WebAssembly app and the Identity and
+Notifications APIs. The frontend has one home page and makes no API calls yet. Identity serves
+an OpenID Connect discovery document. Notifications is configured to send email to Mailpit, but
+no application workflow sends email yet.
 
 ## Run locally
 
@@ -22,6 +23,8 @@ aspire run
 Aspire starts PostgreSQL, RabbitMQ and Mailpit in Docker. Open the dashboard URL printed by Aspire
 to find the ports it assigned.
 
+- Open the **https** endpoint on `web`. At `/` you should see only “This is the Matinee website.”
+  Refresh the page to check that Blazor starts again. The frontend can start before either API.
 - Select **Manage** on `rabbitmq` to open the RabbitMQ management UI. For the login, reveal
   `RABBITMQ_DEFAULT_USER` and `RABBITMQ_DEFAULT_PASS` in the resource's environment variables.
 - Open the `http` endpoint on `mailpit` to inspect captured email. The inbox starts empty.
@@ -46,6 +49,23 @@ and Npgsql. It maps `/health` and `/alive` in development and excludes those pro
 
 If your machine doesn’t trust the local HTTPS certificate, run `dotnet dev-certs https --trust`.
 Press `Ctrl+C` to stop Aspire. PostgreSQL and RabbitMQ keep their data in separate Docker volumes.
+
+## Inside the web app
+
+The [AppHost](aspire/AppHost/AppHost.cs) runs [Matinee.Web](src/Web/Matinee.Web/) through the
+.NET 11 Blazor Gateway. For frontend work alone, run the following from the repository root
+with Aspire stopped. Open the HTTPS URL printed in the terminal.
+
+```sh
+dotnet run --project src/Web/Matinee.Web --launch-profile https
+```
+
+The Gateway serves the app and reports its own health on `/health` in development. A green
+check means the host is ready. To check the UI, open the page in a browser. The
+[router](src/Web/Matinee.Web/App.razor) renders [Home](src/Web/Matinee.Web/Features/Home.razor)
+using MudBlazor in the browser. Check the browser console for client errors and Aspire for
+Gateway logs and HTTP traces. See the [frontend architecture decision](docs/frontend-architecture.md)
+for the hosting trade-offs, dependency boundaries and guidance on adding features.
 
 ## Inside the Identity API
 
