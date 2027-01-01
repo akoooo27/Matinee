@@ -4,8 +4,9 @@ Matinee is my C# and .NET 11 implementation of the
 [Movie Reservation System](https://roadmap.sh/projects/movie-reservation-system) from roadmap.sh.
 I’m building a backend for browsing showtimes, choosing seats and managing reservations.
 
-**In development.** The Identity API runs locally with PostgreSQL and RabbitMQ and serves an OpenID Connect
-discovery document. Customer sign-in, showtimes and reservations are still planned.
+**In development.** The Identity and Notifications APIs run locally through Aspire. Identity serves
+an OpenID Connect discovery document. Notifications is configured to send email to Mailpit, but no
+application workflow sends email yet.
 
 ## Run locally
 
@@ -18,21 +19,30 @@ dotnet tool restore
 aspire run
 ```
 
-Aspire starts PostgreSQL and RabbitMQ in Docker. Open the dashboard URL printed by Aspire and
-select **Manage** on `rabbitmq` to open the RabbitMQ management UI. Aspire assigns the host port.
-For the login, reveal `RABBITMQ_DEFAULT_USER` and `RABBITMQ_DEFAULT_PASS` in the resource's
-environment variables in the dashboard.
+Aspire starts PostgreSQL, RabbitMQ and Mailpit in Docker. Open the dashboard URL printed by Aspire
+to find the ports it assigned.
 
-Once `identity-api` is healthy, try these requests in another terminal.
-They use the [default HTTPS port](src/Services/Identity/Identity.Api/Properties/launchSettings.json).
+- Select **Manage** on `rabbitmq` to open the RabbitMQ management UI. For the login, reveal
+  `RABBITMQ_DEFAULT_USER` and `RABBITMQ_DEFAULT_PASS` in the resource's environment variables.
+- Open the `http` endpoint on `mailpit` to inspect captured email. The inbox starts empty.
+  Starting the APIs and calling their health endpoints won't send a message.
+
+Once both APIs are healthy, try these requests in another terminal. They use the default HTTPS
+ports for [Identity](src/Services/Identity/Identity.Api/Properties/launchSettings.json) and
+[Notifications](src/Services/Notifications/Notifications.Api/Properties/launchSettings.json).
+If you started Aspire in isolated mode, use the URLs from the dashboard instead.
 
 ```sh
 curl -fsS https://localhost:7166/health
+curl -fsS https://localhost:7167/health
 curl -fsS https://localhost:7166/.well-known/openid-configuration
 ```
 
-Expect `Healthy` from the first request and JSON with the issuer and protocol endpoints from the second.
-The root path (`/`) returns 404.
+Expect `Healthy` from both health checks and JSON with the issuer and protocol endpoints from
+Identity's discovery document. The root path (`/`) returns 404 on both APIs.
+
+[ServiceDefaults](aspire/ServiceDefaults/Extensions.cs) adds OpenTelemetry tracing for HTTP, EF Core
+and Npgsql. It maps `/health` and `/alive` in development and excludes those probes from request traces.
 
 If your machine doesn’t trust the local HTTPS certificate, run `dotnet dev-certs https --trust`.
 Press `Ctrl+C` to stop Aspire. PostgreSQL and RabbitMQ keep their data in separate Docker volumes.
@@ -54,36 +64,63 @@ waits for all three migration jobs to finish and for RabbitMQ to be healthy befo
 | `identity_server` | [Duende IdentityServer](src/Services/Identity/Identity.Api/IdentityServer/IdentityServerSetup.cs) operational data, including persisted grants and device codes |
 | `data_protection` | [ASP.NET Core Data Protection](src/Services/Identity/Identity.Api/DataProtection/DataProtectionSetup.cs) keys so the API can read protected data after a restart |
 
-### Messaging
+## Inside the Notifications API
 
-[Wolverine](src/Services/Identity/Identity.Api/Messaging/MessagingSetup.cs) stores its durable inbox and
-transactional outbox in PostgreSQL. It owns the `wolverine` schema in `identity-db` and creates and
-updates its tables at API startup, after the three EF migrations.
-In production, provision the schema with the API role as owner so it can upgrade its tables without
-permission to create schemas or alter Identity tables.
+`notifications-api` waits for its own PostgreSQL database, `notifications-db`, and the shared
+RabbitMQ broker. In development it also waits for Mailpit. It can start independently of Identity
+and its migrations.
+
+The [EF Core context](src/Services/Notifications/Notifications.Api/Database/ApplicationDbContext.cs)
+uses `notifications` as its default schema. There are no application migrations yet.
+
+### Local email
+
+The [AppHost](aspire/AppHost/AppHost.cs) starts Mailpit only for local development runs. It passes
+the SMTP host and port to Notifications through `SmtpClientOptions__Server` and
+`SmtpClientOptions__Port`. The [email setup](src/Services/Notifications/Notifications.Api/Email/EmailSetup.cs)
+uses the built-in configuration binding in `jcamp.FluentEmail.MailKit`. No SMTP credentials or
+fixed host ports are needed.
+
+The [default sender](src/Services/Notifications/Notifications.Api/appsettings.json) is
+`Matinee <no-reply@matinee.test>`. If the address is missing, the
+[configuration helper](aspire/ServiceDefaults/ConfigurationExtensions.cs) reports the full key
+(`Email:FromAddress`) at startup. The display name (`Email:FromName`) is optional.
+
+The [project](src/Services/Notifications/Notifications.Api/Notifications.Api.csproj) embeds
+`EmailTemplates/**/*.liquid` at build time. FluentEmail uses Fluid to render Liquid templates and
+shared layouts with HTML encoding enabled. Unknown variables and filters cause rendering to fail.
+There are no templates, consumers or email endpoints yet.
+
+## Messaging
+
+[Identity](src/Services/Identity/Identity.Api/Messaging/MessagingSetup.cs) and
+[Notifications](src/Services/Notifications/Notifications.Api/Messaging/MessagingSetup.cs) each use
+Wolverine for a durable inbox and transactional outbox. Wolverine creates and updates its tables
+in the `wolverine` schema of each API's own database at startup. In production, provision each
+schema with the corresponding API role as owner so it can upgrade its tables without permission
+to create schemas or alter application tables.
 
 RabbitMQ will carry integration events between services. Aspire supplies the broker URI through
 `ConnectionStrings__rabbitmq`. Outside Aspire, supply an AMQP or AMQPS URI through the same environment
 variable or set `ConnectionStrings:rabbitmq` in a .NET configuration provider such as user secrets.
 
-Wolverine manages the connection. The API only needs a sending connection, so it skips the listening
-connection and the per-instance request/reply queue. Publisher confirms and confirmation tracking make
-Wolverine wait for RabbitMQ to acknowledge a publish before treating the outbox send as successful.
+Both APIs use sender-only connections and skip the per-instance request/reply queue.
+With publisher confirms and tracking enabled, Wolverine waits for RabbitMQ to acknowledge
+a publish before treating the outbox send as successful.
 An acknowledgement does not guarantee that a queue matched or that a consumer processed the event.
 
 Event contracts, exchanges, queues, bindings, routing keys, routing conventions and consumers are still
 undecided. `PublishAsync` can succeed without writing an envelope if no route matches. Verify the
 durable route and its broker bindings before relying on publication.
 
+### Identity transactions
+
 For operations that use `UserManager`, start a transaction inside EF's execution strategy **before**
 the first Identity call, since the store saves internally. Resolve `UserManager` and
 `IDbContextOutbox<ApplicationDbContext>` in the same fresh scope for each attempt. On success, stage
 the event through the outbox, save the context and commit. Call `FlushOutgoingMessagesAsync()` after
-the commit, outside the retry loop. In Wolverine 7.4.3, `SaveChangesAndFlushMessagesAsync()` would
-commit the active transaction itself.
-
-[ServiceDefaults](aspire/ServiceDefaults/Extensions.cs) adds OpenTelemetry tracing for HTTP, EF Core
-and Npgsql. It maps `/health` and `/alive` in development and excludes those probes from request traces.
+the commit, outside the retry loop. In [Wolverine 7.4.4](Directory.Packages.props),
+`SaveChangesAndFlushMessagesAsync()` would commit the active transaction itself.
 
 ## Build and test
 
@@ -99,7 +136,7 @@ The seven xUnit tests cover [SharedKernel](src/Shared/SharedKernel/) domain even
 For example, [`HasDomainEventsBase`](src/Shared/SharedKernel/HasDomainEventsBase.cs) lets an entity
 register events. The [collection tests](tests/SharedKernel.UnitTests/HasDomainEventsBaseTests.cs)
 verify that callers can read pending events but cannot add to the collection directly.
-The Identity API has no automated tests yet.
+Neither API has automated tests yet.
 
 [CI](.github/workflows/ci.yml) runs on pull requests to `main` and pushes to `main`. It lints workflows,
 builds with [warnings as errors](Directory.Build.props), checks for lock file changes and publishes
@@ -107,6 +144,7 @@ test results and coverage. The [C# coding guide](docs/coding-style.md) covers co
 
 ## Planned work
 
+- Send account confirmation and password reset emails through Notifications.
 - Add customer sign-in, movie listings, showtimes and seat availability.
 - Support reservations and cancellations. If two customers request seat A7 for the same screening
   at the same time, only one reservation should succeed.

@@ -1,6 +1,8 @@
 using Aspire.Hosting.Dotnet;
 using Aspire.Hosting.EntityFrameworkCore;
 
+using Microsoft.Extensions.Hosting;
+
 IDistributedApplicationBuilder builder = DistributedApplication.CreateBuilder(args);
 
 IResourceBuilder<PostgresServerResource> postgres = builder
@@ -9,6 +11,7 @@ IResourceBuilder<PostgresServerResource> postgres = builder
     .WithDataVolume();
 
 IResourceBuilder<PostgresDatabaseResource> identityDb = postgres.AddDatabase("identity-db");
+IResourceBuilder<PostgresDatabaseResource> notificationsDb = postgres.AddDatabase("notifications-db");
 
 IResourceBuilder<RabbitMQServerResource> rabbitMq = builder
     .AddRabbitMQ("rabbitmq")
@@ -46,5 +49,25 @@ identityApi
     .WaitForCompletion(identityCoreMigrations)
     .WaitForCompletion(identityServerMigrations)
     .WaitForCompletion(dataProtectionMigrations);
+
+IResourceBuilder<DotnetProjectResource> notificationsApi = builder
+    .AddDotnetProject(
+        "notifications-api",
+        "../../src/Services/Notifications/Notifications.Api/Notifications.Api.csproj")
+    .WithReference(notificationsDb)
+    .WithReference(rabbitMq)
+    .WaitFor(notificationsDb)
+    .WaitFor(rabbitMq)
+    .WithHttpHealthCheck("/health");
+
+if (builder.ExecutionContext.IsRunMode && builder.Environment.IsDevelopment())
+{
+    IResourceBuilder<MailPitContainerResource> mailPit = builder.AddMailPit("mailpit");
+
+    notificationsApi
+        .WithEnvironment("SmtpClientOptions__Server", mailPit.Resource.Host)
+        .WithEnvironment("SmtpClientOptions__Port", mailPit.Resource.Port)
+        .WaitFor(mailPit);
+}
 
 await builder.Build().RunAsync();

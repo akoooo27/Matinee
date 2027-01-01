@@ -117,23 +117,23 @@
       },
       "WolverineFx": {
         "type": "Direct",
-        "requested": "[7.4.3, )",
-        "resolved": "7.4.3",
-        "contentHash": "UVodoJhQGf8GecbQMZxYDVz5243jS/rkK6n5ttq8gaCM32XbVf94hkKhl7+/GXRb8tEd0p2d8ZKDlddMdFR1+Q==",
+        "requested": "[7.4.4, )",
+        "resolved": "7.4.4",
+        "contentHash": "FkDcLP4dbrdGxJpw7b+dk7C8LeYgvtSf4r4zQL5CuYHNy+jCqbC9YZZhFpOmJoJAc9xmmZEMFtes7Bhqhu69bw==",
         "dependencies": {
           "Cronos": "0.11.0",
           "JasperFx": "3.38.1",
           "JasperFx.Events": "3.38.1",
           "JasperFx.SourceGenerator": "3.38.1",
           "NewId": "4.0.1",
-          "WolverineFx.Analyzers": "7.4.3"
+          "WolverineFx.Analyzers": "7.4.4"
         }
       },
       "WolverineFx.EntityFrameworkCore": {
         "type": "Direct",
-        "requested": "[7.4.3, )",
-        "resolved": "7.4.3",
-        "contentHash": "RffIEsPBZLYURyE/G824sju835M7GJoAO34OcVXRZJ5dio92IfkV7+BWld/MfSHFACqY5s2ZkxqdXjZQU7Zztg==",
+        "requested": "[7.4.4, )",
+        "resolved": "7.4.4",
+        "contentHash": "j8yz2IwF7su4BXw62/r+juzbhV1kyQD/JTMrN1DWpJdO9hGvKYVuAhuG4cmOXaiyL2yjPBW7JL1RIDgZTqyhbA==",
         "dependencies": {
           "Microsoft.CodeAnalysis.CSharp.Workspaces": "5.9.0",
           "Microsoft.CodeAnalysis.Workspaces.MSBuild": "5.9.0",
@@ -141,28 +141,28 @@
           "Microsoft.EntityFrameworkCore.Design": "11.0.0",
           "Microsoft.EntityFrameworkCore.Relational": "11.0.0",
           "Weasel.EntityFrameworkCore": "10.5.1",
-          "WolverineFx.RDBMS": "7.4.3"
+          "WolverineFx.RDBMS": "7.4.4"
         }
       },
       "WolverineFx.Postgresql": {
         "type": "Direct",
-        "requested": "[7.4.3, )",
-        "resolved": "7.4.3",
-        "contentHash": "nPAquonxFfdBA7GWGPTd+JQAtQNG0LajqCR9zIA8Su0gyPxx0g34ZM5HDI1UZZBq2lXpjM31VJdoXIDKGFFKdg==",
+        "requested": "[7.4.4, )",
+        "resolved": "7.4.4",
+        "contentHash": "uWvl0AFgAABD6s6eKnQkFkIwZjp0711LhrlPMPaHyA7l7NMhXtL1/ZW3zKMwaio7njyYGzHHu5doKFtF3G8pnw==",
         "dependencies": {
           "Weasel.Postgresql": "10.5.1",
-          "WolverineFx.RDBMS": "7.4.3"
+          "WolverineFx.RDBMS": "7.4.4"
         }
       },
       "WolverineFx.RabbitMQ": {
         "type": "Direct",
-        "requested": "[7.4.3, )",
-        "resolved": "7.4.3",
-        "contentHash": "AWu3psHKEeZ6lRS7z/SUrAtdYhXIn9ElruHytiGdLTjRCE2qlQCtfDNmtL4LODi2JkM9TsiJ8H93D8Iigc4i3g==",
+        "requested": "[7.4.4, )",
+        "resolved": "7.4.4",
+        "contentHash": "V302pizlm9CHzHSczXdgjV+5wbHycCeXrxwrDG3McQacP8zJM/9/hLRVOdc3sVWxsZPxO3LNej59MMxwi2NrFw==",
         "dependencies": {
           "RabbitMQ.Client": "7.2.2",
-          "WolverineFx": "7.4.3",
-          "WolverineFx.Newtonsoft": "7.4.3"
+          "WolverineFx": "7.4.4",
+          "WolverineFx.Newtonsoft": "7.4.4"
         }
       },
       "Cronos": {
@@ -728,25 +728,25 @@
       },
       "WolverineFx.Analyzers": {
         "type": "Transitive",
-        "resolved": "7.4.3",
-        "contentHash": "kErecf7n6XS9TON9rmzzX/ZuKHtd0BwM9qvBBc4Qw8oVDy/oVT9iN0C0ZagvN66hsbIoWIxAM3c/b3sbOjF9Gw=="
+        "resolved": "7.4.4",
+        "contentHash": "NAWBoY1nmxncwyYt1IvDOr0y2nboduTVYl0MrV0IFGo4+Ik8AS9vagfT8QyUkItCzur2xXh29MVBunY/sPWIKQ=="
       },
       "WolverineFx.Newtonsoft": {
         "type": "Transitive",
-        "resolved": "7.4.3",
-        "contentHash": "N2ESEXo62c/2d6Lsr+Bt8JmBc5stzm7804yc89WYBdlfy1qNOWaU+9VXBae35/A9akcI3YdxlzB6h2NH4+NrZg==",
+        "resolved": "7.4.4",
+        "contentHash": "DPpZ46mesvLydreENEuGNAgT31BxLHei21cjTc7kE+0Ba8qG7FnkxjC+F4Rn/8ZGhgjFZzriFbcqe6b7VEfbfw==",
         "dependencies": {
           "Newtonsoft.Json": "13.0.3",
-          "WolverineFx": "7.4.3"
+          "WolverineFx": "7.4.4"
         }
       },
       "WolverineFx.RDBMS": {
         "type": "Transitive",
-        "resolved": "7.4.3",
-        "contentHash": "Wv4td5eFmgzQc6I21cvzcdLbHC8Ix2QG92pOAkB8a9nhgLT44dBJAT9xJRPOvwt1Ta4C4mLw3VcJcHlEfDwQbQ==",
+        "resolved": "7.4.4",
+        "contentHash": "z+3ioNUblwvNcGF34TuzsFqkJYp7fgJtyjJZeguqL+WHxVErZdP1ZkQgV4VgbNbVxOlPtBHsRDexY8z6kRVGhA==",
         "dependencies": {
           "Weasel.Core": "10.5.1",
-          "WolverineFx": "7.4.3"
+          "WolverineFx": "7.4.4"
         }
       },
       "servicedefaults": {
