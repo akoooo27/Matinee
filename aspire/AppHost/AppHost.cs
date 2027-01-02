@@ -70,4 +70,8 @@ if (builder.ExecutionContext.IsRunMode && builder.Environment.IsDevelopment())
         .WaitFor(mailPit);
 }
 
+builder
+    .AddDotnetProject("web", "../../src/Web/Matinee.Web/Matinee.Web.csproj")
+    .WithHttpHealthCheck("/health");
+
 await builder.Build().RunAsync();
